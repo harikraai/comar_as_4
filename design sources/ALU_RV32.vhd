@@ -8,11 +8,7 @@ entity ALU_RV32 is
         operator1   :in std_logic_vector(31 downto 0);
         operator2   :in std_logic_vector(31 downto 0);
         ALUOp       :in std_logic_vector(2 downto 0);
-        result_ALU      :out std_logic_vector(31 downto 0);
-        zero        :out std_logic;
-        carryOut    :out std_logic;
-        overflow    :out std_logic;
-        signo  		:out std_logic
+        result_ALU      :out std_logic_vector(31 downto 0)
     );
 end entity ALU_RV32;
 
@@ -58,11 +54,7 @@ begin
 
     addition    <= ('0' & operator1) + ('0' & operator2);                   --append 0 after MSB for carry out detection
     subtraction <= ('0' & operator1) - ('0' & operator2);                   --append 0 after MSB for carry out detection
-    carryOut    <= addition(32) when ALUOp = "100" else subtraction(32);    --the carry will be the MSB bit
     temp_sign   <= X"00000001" when signed(operator1) < signed(operator2) else X"00000000";   --SLT: signed comparison (sign of the subtraction alone is wrong on signed overflow)
-    zero        <= '1' when aluResult = X"00000000" else '0';           --zero flag indicates if the operation is equal to 0
-    signo       <= aluResult(31);                                       --the sign bit is the MSB of the result
-    overflow    <= (operator1(31) xor operator2(31)) and (operator1(31) xor subtraction(31));   --signed overflow of operator1 - operator2 (only meaningful for SUB); signed less-than = signo xor overflow
     result_ALU      <= aluResult;
 
 end arch_ALU_RV32 ; -- arch_ALU_RV32

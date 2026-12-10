@@ -8,6 +8,7 @@ entity if_id is
         clk					:in std_logic;
 		rst					:in std_logic;
 		enable				:in std_logic;
+		flush				:in std_logic;
         instruction_id_out  :out std_logic_vector(31 downto 0);
 		PC_id_out			:out std_logic_vector(31 downto 0) 
     );
@@ -18,7 +19,7 @@ begin
 	process(clk)
 	begin
 		if rising_edge(clk) then 	
-			if rst = '0' then
+			if rst = '0' or flush = '1' then
             			PC_id_out <=  X"00000000"; 
 				instruction_id_out <= X"00000000"; 
         		else
