@@ -128,11 +128,10 @@ architecture arch_DataPath of DataPath is
     end component;
 
     component multiplier is
-    generic(size: INTEGER := 32);
     port (
-        operator1   : in std_logic_vector(size-1 downto 0);
-        operator2   : in std_logic_vector(size-1 downto 0);
-        product     : out std_logic_vector(size-1 downto 0);
+        operator1   : in std_logic_vector(4 downto 0);
+        operator2   : in std_logic_vector(4 downto 0);
+        product     : out std_logic_vector(31 downto 0);
         MulOp : in STD_LOGIC
     );
     end component multiplier;	
@@ -474,8 +473,8 @@ begin
     Imm: Immediate_Generator port map (instruction => instruction_id_out, immediate => immediate);
 
     mul: multiplier port map (
-        operator1 => fwdData1,
-        operator2 => fwdData2,
+        operator1 => fwdData1(4 downto 0),
+        operator2 => fwdData2(4 downto 0),
         product => product,
         MulOp => MulOp_ex_out
     );

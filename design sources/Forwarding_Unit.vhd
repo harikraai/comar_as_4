@@ -18,19 +18,20 @@ architecture arch_Forwarding_Unit of Forwarding_Unit is
 begin
     process( sourceReg1_ex, sourceReg2_ex, destinyReg_mem, destinyReg_wb, writeReg_mem, writeReg_wb )
     begin
-        ForwardA <= "00";
-        ForwardB <= "00";
-
         if (writeReg_mem = '1' and destinyReg_mem /= "00000" and destinyReg_mem = sourceReg1_ex) then
             ForwardA <= "10";
         elsif (writeReg_wb = '1' and destinyReg_wb /= "00000" and destinyReg_wb = sourceReg1_ex) then
             ForwardA <= "01";
+        else
+            ForwardA <= "00";
         end if;
 
         if (writeReg_mem = '1' and destinyReg_mem /= "00000" and destinyReg_mem = sourceReg2_ex) then
             ForwardB <= "10";
         elsif (writeReg_wb = '1' and destinyReg_wb /= "00000" and destinyReg_wb = sourceReg2_ex) then
             ForwardB <= "01";
+        else
+            ForwardB <= "00";
         end if;
     end process;
 
