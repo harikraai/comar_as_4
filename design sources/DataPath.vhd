@@ -307,6 +307,8 @@ architecture arch_DataPath of DataPath is
     signal instruction_id_out   : std_logic_vector(31 downto 0);
     signal PC_id_out            : std_logic_vector(31 downto 0);
 
+    signal PCPlus4_ex           : std_logic_vector(31 downto 0); -- pc+4 
+
     signal PC_id_in             : std_logic_vector(31 downto 0);
     signal readData1_id_in		: std_logic_vector(31 downto 0);
     signal readData2_id_in		: std_logic_vector(31 downto 0);
@@ -413,7 +415,7 @@ begin
                                 sourceReg1_ex_out => sourceReg1_ex_out,
                                 sourceReg2_ex_out => sourceReg2_ex_out, destinyReg_ex_out => destinyReg_ex_out);
 
-    ex_mem_reg: ex_mem port map (PC_ex_in => PC_ex_out, result_ex_in => result, regData2_ex_in => fwdData2, 
+    ex_mem_reg: ex_mem port map (PC_ex_in => PCPlus4_ex, result_ex_in => result, regData2_ex_in => fwdData2, 
                                     product_ex_in => product, toRegister_ex_in => toRegister_ex_out,
                                     memWrite_ex_in => memWrite_ex_out, writeReg_ex_in => writeReg_ex_out,
                                     StoreSel_ex_in => StoreSel_ex_out, MuxCctrl_ex_in => MuxCctrl_ex_out,
@@ -461,7 +463,7 @@ begin
     RAM: Data_Mem port map (clk => clk, writeEn => memWrite_mem_out, storeByte => StoreSel_mem_out, Address => result_mem_out(7 downto 0), dataIn => regData2_mem_out, dataOut => dataOut);
 
     MuxReg: Mux_ToRegFile port map (muxIn0 => result_wb_out, muxIn1 => dataOut_wb_out, muxIn2 => dataOut_wb_out, muxIn3 => PC_wb_out,
-    muxIn4 => (others => '0'), muxIn5 => PCPlus4_wb, muxIn6 => product_wb_out, selector => toRegister_wb_out, muxOut => fwdData_wb);
+    muxIn4 => (others => '0'), muxIn5 => PC_wb_out, muxIn6 => product_wb_out, selector => toRegister_wb_out, muxOut => fwdData_wb);
 
     Ctrl: Control port map (opcode => instruction_id_out(6 downto 0), funct3 => instruction_id_out(14 downto 12), funct7 => instruction_id_out(31 downto 25),
     MemWrite => memWrite, ALUOp => ALUOp, StoreSel => StoreSel, ALUSrc => ALUSrc, 
@@ -478,9 +480,9 @@ begin
         product => product,
         MulOp => MulOp_ex_out
     );
-
+    
     PCOutPlus <= PCOut + 4;
-    PCPlus4_wb <= PC_wb_out + 4;
+    PCPlus4_ex <= PC_ex_out + 4;
     shifted <= immediate(30 downto 0) & '0';
     branchTarget <= PC_id_out + shifted;
     jalrTarget <= result(31 downto 1) & '0';                        --clear bit 0 of rs1 + imm
